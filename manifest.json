@@ -1,0 +1,20 @@
+{
+  "name": "코치(Coach) — 보험 실무 AI 사수 PWA",
+  "short_name": "코치(Coach)",
+  "description": "보장분석 3분류 약관 라우터 · 1차 원문 판례/KCD 사전 · 실비/화재/자동차 현장 대응 0-Byte 로컬 PWA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f5f8",
+  "theme_color": "#0f172a",
+  "lang": "ko-KR",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
