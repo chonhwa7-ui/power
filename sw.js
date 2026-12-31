@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coach-pwa-v7.1-final-20261231-1p';
+const CACHE_NAME = 'coach-pwa-v7.2-final-20261231';
 const ASSETS = [
   './',
   './index.html',
