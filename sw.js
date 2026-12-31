@@ -1,50 +1,46 @@
-const CACHE_NAME = 'coach-pwa-v5.2-20261217';
-const CORE_ASSETS = [
+const CACHE_NAME = 'coach-pwa-v7.1-final-20261231';
+const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './data/core_insurers.json',
+  './data/silbi_nhis.json',
+  './data/auto_fire_ilbaek.json',
+  './data/dict_edu.json',
+  './data/med_noin_health_complete.json'
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((c) => c.addAll(ASSETS))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-      )
-    )
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-
-  // 무상태(Stateless) 보안 캐시 규칙: 보장분석 API는 반드시 Network-Only + no-store
-  if (url.pathname.startsWith('/api/')) {
-    event.respondWith(
-      fetch(event.request, { cache: 'no-store' })
-    );
-    return;
-  }
-
-  // 정적 UI·사전·계산기는 Network-First with Cache Fallback (지하주차장·병원 오프라인 생존 모드)
-  if (event.request.method === 'GET' && url.origin === self.location.origin) {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          return res;
-        })
-        .catch(() => caches.match(event.request))
-    );
-  }
+// Network-First: 온라인 시 항상 최신 버전·자료를 받아 캐시 갱신, 오프라인 시 캐시 사용
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  const reqUrl = new URL(e.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
+  e.respondWith(
+    fetch(e.request, { cache: 'no-store' })
+      .then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(e.request))
+  );
 });
